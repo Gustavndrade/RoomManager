@@ -11,5 +11,112 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  // url = env("DATABASE_URL")
 }
 
+enum PropertyType {
+  HOTEL
+  POUSADA
+  CASA
+}
+
+enum UnitType {
+  PADRAO
+  LUXO
+}
+
+enum RoleType {
+  ADMIN
+  RECEPCIONISTA
+}
+
+enum StatusType {
+  PENDENTE
+  CONFIRMADA
+  CANCELADA
+}
+
+model Property {
+  id         Int          @id @default(autoincrement())
+  name       String
+  type       PropertyType
+  city       String
+  is_active  Boolean      @default(true)
+  created_at DateTime     @default(now())
+
+  units        Unit[]
+  users        User[]
+  reservations Reservation[]
+  guests       Guest[]
+}
+
+model Unit {
+  id         Int      @id @default(autoincrement())
+  identifier String
+  type       UnitType
+  capacity   Int
+  notes      String?
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+
+  property_id Int
+  property    Property @relation(fields: [property_id], references: [id])
+
+  reservations Reservation[]
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  name          String
+  email         String  
+  password_hash String
+  role          RoleType
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+
+  property_id  Int
+  property     Property      @relation(fields: [property_id], references: [id])
+  reservations Reservation[]
+}
+
+model Reservation {
+  id          Int        @id @default(autoincrement())
+  status      StatusType
+  check_in    DateTime
+  check_out   DateTime
+  guest_count Int
+  created_at  DateTime   @default(now())
+  notes       String?
+
+  property           Property @relation(fields: [property_id], references: [id])
+  property_id        Int
+  unit               Unit     @relation(fields: [unit_id], references: [id])
+  unit_id            Int
+  user               User     @relation(fields: [created_by_user_id], references: [id])
+  created_by_user_id Int
+
+  reservation_guests Reservation_guests[]
+}
+
+model Guest {
+  id         Int      @id @default(autoincrement())
+  full_name  String
+  document   String
+  email      String? 
+  created_at DateTime @default(now())
+  phone      String
+
+  property    Property @relation(fields: [property_id], references: [id])
+  property_id Int
+
+  reservation_guests Reservation_guests[]
+}
+
+model Reservation_guests {
+  id Int @id @default(autoincrement())
+
+  reservation    Reservation @relation(fields: [reservation_id], references: [id])
+  reservation_id Int
+  guest          Guest       @relation(fields: [guest_id], references: [id])
+  guest_id       Int
+}

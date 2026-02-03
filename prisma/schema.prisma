@@ -11,7 +11,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // url = env("DATABASE_URL")
 }
 
 enum PropertyType {
@@ -25,7 +24,7 @@ enum UnitType {
   LUXO
 }
 
-enum RoleType {
+enum PerfilType {
   ADMIN
   RECEPCIONISTA
 }
@@ -44,10 +43,9 @@ model Property {
   is_active  Boolean      @default(true)
   created_at DateTime     @default(now())
 
-  units        Unit[]
-  users        User[]
-  reservations Reservation[]
-  guests       Guest[]
+  units  Unit[]
+  users  User[]
+  guests Guest[]
 }
 
 model Unit {
@@ -66,17 +64,18 @@ model Unit {
 }
 
 model User {
-  id            Int      @id @default(autoincrement())
+  id            Int        @id @default(autoincrement())
   name          String
-  email         String  
+  cpf           String
   password_hash String
-  role          RoleType
-  is_active     Boolean  @default(true)
-  created_at    DateTime @default(now())
+  perfil        PerfilType
+  is_active     Boolean    @default(true)
+  created_at    DateTime   @default(now())
 
-  property_id  Int
-  property     Property      @relation(fields: [property_id], references: [id])
-  reservations Reservation[]
+  property_id Int
+  property    Property @relation(fields: [property_id], references: [id])
+
+  created_reservations Reservation[]
 }
 
 model Reservation {
@@ -88,12 +87,11 @@ model Reservation {
   created_at  DateTime   @default(now())
   notes       String?
 
-  property           Property @relation(fields: [property_id], references: [id])
-  property_id        Int
-  unit               Unit     @relation(fields: [unit_id], references: [id])
-  unit_id            Int
-  user               User     @relation(fields: [created_by_user_id], references: [id])
+  unit_id Int
+  unit    Unit @relation(fields: [unit_id], references: [id])
+
   created_by_user_id Int
+  createdBy          User @relation(fields: [created_by_user_id], references: [id])
 
   reservation_guests Reservation_guests[]
 }
@@ -102,12 +100,12 @@ model Guest {
   id         Int      @id @default(autoincrement())
   full_name  String
   document   String
-  email      String? 
+  email      String?
   created_at DateTime @default(now())
   phone      String
 
-  property    Property @relation(fields: [property_id], references: [id])
   property_id Int
+  property    Property @relation(fields: [property_id], references: [id])
 
   reservation_guests Reservation_guests[]
 }
@@ -115,8 +113,9 @@ model Guest {
 model Reservation_guests {
   id Int @id @default(autoincrement())
 
-  reservation    Reservation @relation(fields: [reservation_id], references: [id])
   reservation_id Int
-  guest          Guest       @relation(fields: [guest_id], references: [id])
-  guest_id       Int
+  reservation    Reservation @relation(fields: [reservation_id], references: [id])
+
+  guest_id Int
+  guest    Guest @relation(fields: [guest_id], references: [id])
 }
